@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'project_detail' task.project.pk %}">&larr; Back to {{ task.project.name }}</a></p>
+
+<div class="card">
+  <h2 style="margin-top:0">{{ task.title }}</h2>
+  <p>{{ task.description|default:"No description."|linebreaksbr }}</p>
+  <p class="muted">
+    Status: <strong>{{ task.get_status_display }}</strong> &middot;
+    Assigned to: {% if task.assigned_to %}{{ task.assigned_to.username }}{% else %}Unassigned{% endif %} &middot;
+    Created by: {{ task.created_by.username|default:"unknown" }} on {{ task.created_at|date:"d M Y" }}
+  </p>
+
+  {% for value, label in statuses %}
+    {% if value != task.status %}
+      <form method="post" action="{% url 'task_status' task.pk %}" style="display:inline">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="{{ value }}">
+        <input type="hidden" name="next" value="detail">
+        <button class="btn btn-small" type="submit" style="width:auto;margin:0 4px 0 0;">Move to {{ label }}</button>
+      </form>
+    {% endif %}
+  {% endfor %}
+  <a class="btn btn-small" href="{% url 'task_edit' task.pk %}">Edit / Assign</a>
+  {% if can_delete %}
+    <form method="post" action="{% url 'task_delete' task.pk %}" style="display:inline" onsubmit="return confirm('Delete this task?');">
+      {% csrf_token %}
+      <button class="btn btn-small btn-danger" type="submit" style="width:auto;">Delete</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Comments ({{ comments|length }})</h3>
+  {% for comment in comments %}
+    <div class="comment">
+      <strong>{{ comment.author.username }}</strong>
+      <span class="muted">{{ comment.created_at|date:"d M Y, H:i" }}</span>
+      <div>{{ comment.text|linebreaksbr }}</div>
+    </div>
+  {% empty %}
+    <p class="muted">No comments yet.</p>
+  {% endfor %}
+
+  <form method="post" style="margin-top:14px">
+    {% csrf_token %}
+    {{ comment_form.as_p }}
+    <button class="btn" type="submit">Post comment</button>
+  </form>
+</div>
+{% endblock %}

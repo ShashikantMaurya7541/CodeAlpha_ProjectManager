@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:auto;">
+  <h2>{{ title }}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Save</button>
+    {% if back %}<a href="{% url 'project_detail' back.pk %}">Cancel</a>{% else %}<a href="{% url 'project_list' %}">Cancel</a>{% endif %}
+  </form>
+</div>
+{% endblock %}

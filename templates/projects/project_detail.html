@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0">{{ project.name }}</h2>
+  <p>{{ project.description|default:"No description." }}</p>
+  <p class="muted">
+    Owner: {{ project.owner.username }} &middot; Members:
+    {% for m in project.members.all %}{{ m.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+  </p>
+  <a class="btn" href="{% url 'task_create' project.pk %}">+ Add Task</a>
+  {% if is_owner %}
+    <form method="post" action="{% url 'add_member' project.pk %}" style="margin-top:14px;max-width:360px;">
+      {% csrf_token %}
+      <label>Add member (username)</label>
+      <input type="text" name="username" placeholder="e.g. rahul" required>
+      <button class="btn btn-small" type="submit">Add member</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="board">
+  {% for column in columns %}
+    <div class="column">
+      <h3>{{ column.label }} ({{ column.tasks|length }})</h3>
+      {% for task in column.tasks %}
+        <div class="task">
+          <a href="{% url 'task_detail' task.pk %}"><strong>{{ task.title }}</strong></a>
+          <div class="meta">
+            {% if task.assigned_to %}Assigned to {{ task.assigned_to.username }}{% else %}Unassigned{% endif %}
+            &middot; {{ task.comments.count }} comment{{ task.comments.count|pluralize }}
+          </div>
+          {% for value, label in statuses %}
+            {% if value != task.status %}
+              <form method="post" action="{% url 'task_status' task.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="{{ value }}">
+                <button class="btn btn-small" type="submit" style="width:auto;margin:0 4px 0 0;">&rarr; {{ label }}</button>
+              </form>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% empty %}
+        <p class="muted">No tasks</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
